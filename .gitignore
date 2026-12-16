@@ -1,0 +1,30 @@
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 日志、输出
+*.log
+output/
+runs/
+
+# 模型、数据集（大文件不要上传）
+*.pt
+*.pth
+*.bin
+datasets/
+
+# 系统
+.DS_Store
