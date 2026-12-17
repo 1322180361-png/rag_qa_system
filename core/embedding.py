@@ -7,15 +7,18 @@ embedding模型加载模块——使用单例模式，支持本地缓存 与 Hug
 """
 
 import logging
-from pathlib import Path
+
 from langchain_huggingface import HuggingFaceEmbeddings
+
 from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+
 class EmbeddingModel:
     """嵌入模型 单例模式"""
     _instance = None
+
     # __new__是一个静态方法，用于创建类的实例
     def __new__(cls):
         if cls._instance is None:
@@ -35,7 +38,6 @@ class EmbeddingModel:
         else:
             logger.info(f"从HuggingFace下载嵌入模型: {model_name}")
             model_path = model_name
-
 
         try:
             self.model = HuggingFaceEmbeddings(
