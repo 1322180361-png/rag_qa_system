@@ -27,7 +27,7 @@ def test_vectorstore():
     """测试向量库存储、删除、检索功能"""
     print("\n=== 测试向量库 ===")
     # 加载测试文档并分块
-    sample_file = Path(__file__).parent / "sample_docs" / "test.docx"
+    sample_file = Path(__file__).parent / "test_docs" / "test.docx"
     # sample_docs = Path(__file__).parent / "sample_docs"
     loader = DocumentLoader()
     docs = loader.load_file(str(sample_file))
