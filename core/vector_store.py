@@ -5,7 +5,8 @@
 import logging
 import shutil
 from langchain_core.documents import Document
-from langchain_community.vectorstores import Chroma, FAISS
+from langchain_community.vectorstores import FAISS
+from langchain_chroma import Chroma
 from config.settings import settings
 from core.embedding import get_embedding_model
 
