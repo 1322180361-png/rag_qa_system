@@ -24,8 +24,8 @@ class Settings(BaseSettings):
     UPLOAD_DIR: Path = BASE_DIR / "upload"
 
     # 向量库配置
-    VECTORS_DIR: Path = BASE_DIR / "vector_db"
-    VECTORS_STORE_TYPE: Literal["faiss", "chroma"] = "chroma"
+    VECTOR_DIR: Path = BASE_DIR / "vector_db"
+    VECTOR_STORE_TYPE: Literal["faiss", "chroma"] = "chroma"
     EMBEDDING_MODEL: str = "bge_small_zh"
     EMBEDDING_DEVICE: str = "cpu"
     CHUNK_SIZE: int = 500
@@ -72,5 +72,5 @@ class Settings(BaseSettings):
 settings = Settings()
 
 # 确保必要目录存在
-for dir_path in [settings.DATA_DIR, settings.MODELS_DIR, settings.UPLOAD_DIR, settings.VECTORS_DIR]:
+for dir_path in [settings.DATA_DIR, settings.MODELS_DIR, settings.UPLOAD_DIR, settings.VECTOR_DIR]:
     dir_path.mkdir(parents=True, exist_ok=True)
