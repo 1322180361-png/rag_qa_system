@@ -7,6 +7,7 @@ import logging
 import sys
 
 from config.settings import settings
+from logging.handlers import RotatingFileHandler
 
 
 def set_logger():
@@ -16,17 +17,17 @@ def set_logger():
 
     # 根日志器
     root_logger = logging.getLogger()
-    root_logger.setLevel(getattr(logging, settings.LOGGING_LEVEL))
+    root_logger.setLevel(getattr(logging, settings.LOG_LEVEL))
 
     # 控制台处理器
     console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(getattr(logging, settings.LOGGING_LEVEL))
+    console_handler.setLevel(getattr(logging, settings.LOG_LEVEL))
     console_handler.setFormatter(logging.Formatter(log_format, date_format))
     root_logger.addHandler(console_handler)
 
     # 文件处理器(带轮转)
     # 设置日志文件的大小，当达到大小时，会自动轮转
-    file_handler = logging.FileHandler(settings.LOGGING_FILE,
+    file_handler = RotatingFileHandler(settings.LOG_FILE,
                                        maxBytes=10 * 1024 * 1024,
                                        backupCount=5,
                                        encoding="utf-8")
@@ -40,4 +41,4 @@ def set_logger():
     logging.getLogger("chroma").setLevel(logging.WARNING)
 
     # 测试日志
-    root_logger.info(f"日志系统初始化完成，级别是{settings.LOGGING_LEVEL}")
+    root_logger.info(f"日志系统初始化完成，级别是{settings.LOG_LEVEL}")
