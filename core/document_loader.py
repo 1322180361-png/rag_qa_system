@@ -71,7 +71,9 @@ class DocumentLoader:
             logger.info(f"成功加载文件: {file_path}， 原始文档书段数: {len(documents)}")
             # 4.添加自定义元数据
             base_metadata = {
-                "source": file_path,
+                # 必须转成 str：Chroma 只接受 str/int/float/bool/None 等基础类型作为元数据，
+                # 直接存 Path 对象会在 upsert 时报 "Expected metadata value to be a str ..."
+                "source": str(file_path),
                 "file_name": file_path.name,
                 "file_type": file_type[1:], # 过于前缀.
             }
