@@ -49,8 +49,8 @@ class Settings(BaseSettings):
     OPENAI_MODEL_NAME: str = "gpt-3.5-turbo"
 
     # siliconflow配置
-    SILICONFLOW_API_KEY: str = ""
-    SILICONFLOW_BASE_URL: str = "https://api.siliconflow.com/v1/"
+    SILICONFLOW_API_KEY: str = "sk-pvggceqpbdklddboaekloztozuvqeqgzdvasxlsfhwvomvfb"
+    SILICONFLOW_BASE_URL: str = "https://api.siliconflow.cn/v1/"
     SILICONFLOW_MODEL_NAME: str = "Qwen/Qwen2.5-7B-Instruct"
 
     # 服务配置

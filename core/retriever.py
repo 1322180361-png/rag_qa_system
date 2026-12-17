@@ -95,7 +95,7 @@ class RAGRetriever:
                 model_name=model_path,
                 top_k=settings.SEARCH_TOP_K
             )
-            logger.info(f"Reranker已初始化: {settings.RERANKER_MODEL_NAME}")
+            logger.info(f"Reranker已初始化: {settings.RERANK_MODEL_NAME}")
             return reranker
         except Exception as e:
             logging.error(f"初始化Reranker失败: {str(e)}")
