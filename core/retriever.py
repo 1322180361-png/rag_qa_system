@@ -8,6 +8,8 @@
         但是会增加一些额外的开销。
 """
 import logging
+from pathlib import Path
+
 from config.settings import settings
 from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_core.documents.compressor import BaseDocumentCompressor
@@ -35,10 +37,16 @@ class CrossEncoderReranker(BaseDocumentCompressor):
         if self.model is None:
             try:
                 from sentence_transformers import CrossEncoder
-                self.model = CrossEncoder(self.model_name)
+                # local_files_only：本地目录模型加载时不联网；
+                # 若传入的是 HuggingFace 仓库名，则由 CrossEncoder 自行下载
+                self.model = CrossEncoder(self.model_name, local_files_only=Path(self.model_name).exists())
                 logger.info(f"交叉编码器模型已初始化: {self.model_name}")
             except Exception as e:
-                logger.error(f"初始化交叉编码器模型失败: {str(e)}")
+                logger.error(
+                    f"初始化交叉编码器模型失败: {str(e)}（model_name={self.model_name}）。"
+                    f"请确认本地模型目录完整（需含 config.json 与权重文件），"
+                    f"或检查网络/镜像地址与 HuggingFace 访问权限"
+                )
                 self.model = None
 
     def compress_documents(self, documents, query, **kwargs):
@@ -78,18 +86,27 @@ class RAGRetriever:
     def _initialize_reranker(self):
         """初始化Reranker"""
         if not settings.USE_RERANK:
-            logging.info("未启用Reranker")
+            logger.info("未启用Reranker")
             return None
         try:
-            # 尝试本地加载，本地没有的话再huggingface下载
+            # 本地优先，本地没有再看配置项是否为合法的 HuggingFace 仓库名
             model_name = settings.RERANK_MODEL_NAME
             local_model_path = settings.MODELS_DIR / model_name.replace("/", "_")
             if local_model_path.exists():
                 model_path = str(local_model_path)
                 logger.info(f"从本地加载Reranker模型: {local_model_path}")
-            else:
+            elif "/" in model_name:
+                # 只有形如 BAAI/bge-reranker-base 的仓库名才允许联网下载，
+                # 否则 CrossEncoder 会自动补上 "cross-encoder/" 前缀，请求到一个不存在的仓库
                 model_path = model_name
                 logger.info(f"从HuggingFace下载Reranker模型: {model_name}")
+            else:
+                logger.error(
+                    f"本地未找到重排模型目录: {local_model_path}，"
+                    f"且 RERANK_MODEL_NAME='{model_name}' 不是合法的 HuggingFace 仓库名"
+                    f"（应为 '组织名/仓库名' 形式），本次跳过重排序"
+                )
+                return None
             # 创建重排序实例
             reranker = CrossEncoderReranker(
                 model_name=model_path,
@@ -98,7 +115,7 @@ class RAGRetriever:
             logger.info(f"Reranker已初始化: {settings.RERANK_MODEL_NAME}")
             return reranker
         except Exception as e:
-            logging.error(f"初始化Reranker失败: {str(e)}")
+            logger.error(f"初始化Reranker失败: {str(e)}")
             return None
 
     def retrieve(self, query: str, top_k: int = None, filter_dict: dict = None, return_score: bool = False) -> list:

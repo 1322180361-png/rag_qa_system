@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     API_HOST: str = "localhost"
     API_PORT: int = 8000
     STREAMLIT_PORT: int = 8501
+    ALLOWED_ORIGINS: list[str] = ["http://localhost:8501"]
 
     # 日志配置
     LOG_LEVEL: str = "INFO"

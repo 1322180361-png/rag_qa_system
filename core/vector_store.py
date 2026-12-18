@@ -135,14 +135,14 @@ class VectorStoreManager:
             return {
                 "total_documents": count,
                 "vector_store_type": "chroma",
-                "persist_directory": str(settings.VECTOR_DB_DIR)
+                "persist_directory": str(settings.VECTOR_DIR)
             }
         else:
             count = self._store.index.ntotal
             return {
                 "total_documents": count,
                 "vector_store_type": "faiss",
-                "persist_directory": str(settings.VECTOR_DB_DIR)
+                "persist_directory": str(settings.VECTOR_DIR)
             }
 
     def clear_all(self):
@@ -151,8 +151,8 @@ class VectorStoreManager:
             self._store.delete_collection()
             self._initialize_vector_store()
         else:
-            shutil.rmtree(settings.VECTOR_DB_DIR, ignore_errors=True)
-            settings.VECTOR_DB_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.rmtree(settings.VECTOR_DIR, ignore_errors=True)
+            settings.VECTOR_DIR.mkdir(parents=True, exist_ok=True)
             self._initialize_vector_store()
         logger.info("向量库已清空")
 
