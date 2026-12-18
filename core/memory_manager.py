@@ -4,7 +4,8 @@
 import uuid
 import logging
 from datetime import datetime, timedelta
-from langchain_classic.memory import ConversationBufferWindowMemory
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 logger = logging.getLogger(__name__)
 
@@ -16,37 +17,42 @@ class ConversationSession:
         self.session_id = session_id
         self.create_at = datetime.now()
         self.last_active = datetime.now()
-        self.memory = ConversationBufferWindowMemory(
-            k=window_size,  # k参数是指窗口大小 即最多保留多少条对话记录
-            memory_key="chat_history",  # memory_key是指对话历史的键名
-            return_messages=True,  # return_messages是指是否返回消息列表
-            output_key="answer"  # output_key是指输出的键名
-        )
+        # window_size 表示最多保留多少轮对话（一轮 = 用户 + AI 两条消息）
+        self.window_size = window_size
+        # LangChain 1.x 已废弃 ConversationBufferWindowMemory / InMemoryChatMessageHistory，
+        # 这里直接用消息列表实现等价的滑动窗口语义，避免依赖废弃 API
+        self._history: list[BaseMessage] = []
         self.metadata: dict = {}
+
+    def _append(self, message: BaseMessage):
+        """ 追加消息并按窗口大小裁剪，只保留最近 window_size 轮对话 """
+        self._history.append(message)
+        max_messages = self.window_size * 2
+        if len(self._history) > max_messages:
+            self._history = self._history[-max_messages:]
+        self.last_active = datetime.now()
 
     def add_user_message(self, message: str):
         """ 添加用户消息 """
-        self.memory.chat_memory.add_user_message(message)
-        self.last_active = datetime.now()
+        self._append(HumanMessage(content=message))
 
     def add_ai_message(self, message: str):
         """ 添加AI消息 """
-        self.memory.chat_memory.add_ai_message(message)
-        self.last_active = datetime.now()
+        self._append(AIMessage(content=message))
 
     def get_memory(self):
-        """ 获取当前会话的记忆 """
-        return self.memory.chat_memory.messages
+        """ 获取当前会话的记忆（消息列表） """
+        return self._history
 
     def clear(self):
         """ 清空当前会话的记忆 """
-        self.memory.clear()
+        self._history.clear()
         self.last_active = datetime.now()
 
     def to_dict(self):
         """ 转换为字典 """
         messages = []
-        for msg in self.memory.chat_memory.messages:
+        for msg in self._history:
             messages.append({
                 "role": msg.type,
                 "content": msg.content
@@ -140,9 +146,9 @@ class MemoryManager:
         return [session.to_dict() for session in self.sessions.values()]
 
     def get_default_memory(self):
-        """ 获取默认会话的记忆 """
+        """ 获取默认会话的记忆（消息列表） """
         default_session = self.get_or_create_session("default")
-        return default_session.memory
+        return default_session.get_memory()
 
 
 # 全局单例
